@@ -167,8 +167,33 @@ button { cursor: pointer; }
   box-shadow: var(--glow, none);
 }
 
-.main { overflow: auto; padding: 0; min-height: 0; }
-.grid { grid-template-columns: repeat(4, 1fr); align-content: start; }
+.main { overflow: auto; padding: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--gap, 6px); }
+.sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap, 6px);
+  flex-shrink: 0;
+}
+.section-tab {
+  flex: 1 1 0;
+  min-width: 5rem;
+  min-height: 40px;
+  border: 1px solid transparent;
+  background: var(--surface, #161916);
+  border-radius: var(--radius, 2px);
+  letter-spacing: var(--letter-spacing, 0.14em);
+  text-transform: uppercase;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text, #d8c9a3);
+  padding: 0 6px;
+}
+.section-tab.is-on {
+  border-color: var(--accent, #b5562f);
+  box-shadow: var(--glow, none);
+  background: var(--surface-active, #2a1812);
+}
+.grid { grid-template-columns: repeat(4, 1fr); align-content: start; flex: 1 1 auto; }
 
 .pager {
   grid-template-columns: 1fr auto 1fr;

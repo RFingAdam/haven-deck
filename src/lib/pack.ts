@@ -1,4 +1,4 @@
-import type { DeckLayout, PackClip, SoundPack } from "./types";
+import type { DeckLayout, DeckSection, PackClip, SoundPack } from "./types";
 
 const CLIP_ID = /^[a-z][a-z0-9_]{0,47}$/;
 const SAFE_FILE = /^(sounds|songs|spoken|faces)\/[A-Za-z0-9._-]+\.(wav|mp3)$/;
@@ -72,11 +72,14 @@ export function validateLayout(raw: unknown): DeckLayout {
     const p = page as Record<string, unknown>;
     const keys = p.keys;
     if (!Array.isArray(keys)) throw new Error(`pages[${i}].keys must be an array`);
-    return {
+    const parsed: DeckLayout["pages"][number] = {
       id: mustString(p.id, `pages[${i}].id`),
       label: mustString(p.label, `pages[${i}].label`),
       keys: keys as DeckLayout["pages"][number]["keys"],
     };
+    const sections = parseSections(p.sections, i);
+    if (sections) parsed.sections = sections;
+    return parsed;
   });
   const railIds = new Set(parsedPages.flatMap((page) => page.keys.map((k) => k.id)));
   for (const id of sceneRail) {
@@ -88,6 +91,22 @@ export function validateLayout(raw: unknown): DeckLayout {
     sceneRail,
     pages: parsedPages,
   };
+}
+
+
+function parseSections(raw: unknown, pageIndex: number): DeckSection[] | undefined {
+  if (raw == null) return undefined;
+  if (!Array.isArray(raw)) throw new Error(`pages[${pageIndex}].sections must be an array`);
+  return raw.map((item, j) => {
+    if (!item || typeof item !== "object") throw new Error(`pages[${pageIndex}].sections[${j}] must be an object`);
+    const s = item as Record<string, unknown>;
+    const section: DeckSection = {
+      id: mustString(s.id, `pages[${pageIndex}].sections[${j}].id`),
+      label: mustString(s.label, `pages[${pageIndex}].sections[${j}].label`),
+    };
+    if (typeof s.short === "string" && s.short.trim()) section.short = s.short.trim();
+    return section;
+  });
 }
 
 function mustString(value: unknown, field: string): string {
