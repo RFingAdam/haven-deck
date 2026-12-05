@@ -118,7 +118,12 @@ function readBody(req) {
 function serveFile(res, filePath) {
   if (!existsSync(filePath) || !statSync(filePath).isFile()) return false;
   const body = readFileSync(filePath);
-  res.writeHead(200, { "content-type": TYPES[extname(filePath)] || "application/octet-stream" });
+  // HTML is always revalidated so a reload picks up a new build; hashed /assets files never change.
+  const isHtml = extname(filePath) === ".html";
+  res.writeHead(200, {
+    "content-type": TYPES[extname(filePath)] || "application/octet-stream",
+    "cache-control": isHtml ? "no-cache" : "public, max-age=3600",
+  });
   res.end(body);
   return true;
 }
