@@ -150,6 +150,8 @@ Copy the folder to `packs/my-pack/`, point `packUrl` at `/packs/my-pack`, and re
   - `scene`, `page`, `toggle`, or `none`
 - Set `confirmMs` on any key that must not fire on a single tap (Go Live uses `2500`)
 - `previewSrc` is a pack-relative `.wav` or `.mp3` used only when local preview is on. Clips may live under `sounds/`, `songs/`, `spoken/`, or `faces/`.
+- A page may list `sections` (`id`, `label`, optional `short`) and set `section` on each key. The kiosk then shows a sub-tab row on that page (for example four song groups plus a Spoken tab) and paginates within the open tab. Pages without `sections` stay a single grid.
+
 
 If you publish a pack, keep a `license` and `credit` on the pack and on each clip. Community packs can use any license you choose. CC BY 4.0 is a good default if you want credit back.
 

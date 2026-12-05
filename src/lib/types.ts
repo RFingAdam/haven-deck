@@ -33,10 +33,18 @@ export type DeckKey = {
   previewDurationMs?: number;
 };
 
+export type DeckSection = {
+  id: string;
+  label: string;
+  short?: string;
+};
+
 export type DeckPage = {
   id: string;
   label: string;
   keys: DeckKey[];
+  /** Optional sub-tabs on this page (e.g. song groups + spoken lines). */
+  sections?: DeckSection[];
 };
 
 export type DeckLayout = {

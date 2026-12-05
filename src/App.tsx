@@ -14,6 +14,7 @@ import {
 } from "./lib/config";
 import { clipSrc, validateLayout, validatePack } from "./lib/pack";
 import { KIOSK_GRID_PAGE_SIZE, paginate } from "./lib/paginate";
+import { sectionsForPage } from "./lib/sections";
 import { callAudioHook, isAudioHookPath, isStopHookKey } from "./lib/audio-hook";
 import { ARM_HINT, HOOK_HINT, planDeckAudio } from "./lib/play-policy";
 import { gridPageSizeFromSearch, packUrlFromSearch, themeFromSearch } from "./lib/query";
@@ -38,6 +39,7 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [tab, setTab] = useState("live");
   const [gridPage, setGridPage] = useState(0);
+  const [sectionId, setSectionId] = useState("");
   const [status, setStatus] = useState<CompanionStatus>(EMPTY_STATUS);
   const [hint, setHint] = useState("Demo mode is on. Taps stay on this device.");
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -129,11 +131,17 @@ export default function App() {
     return layout.sceneRail.map((id) => byId.get(id)).filter((k): k is DeckKey => Boolean(k));
   }, [layout]);
 
+  const pageSections = useMemo(
+    () => (activePage ? sectionsForPage(activePage, layout?.sceneRail ?? []) : []),
+    [activePage, layout],
+  );
+  const activeSection = pageSections.find((t) => t.id === sectionId) ?? pageSections[0];
   const gridKeys = useMemo(() => {
     if (!activePage) return [];
+    if (pageSections.length) return activeSection?.keys ?? [];
     const rail = new Set(layout?.sceneRail ?? []);
     return activePage.keys.filter((k) => !k.pinned && !rail.has(k.id));
-  }, [activePage, layout]);
+  }, [activePage, activeSection, layout, pageSections.length]);
 
   const footerKeys = useMemo(() => {
     if (!layout) return [];
@@ -179,6 +187,7 @@ export default function App() {
 
       if (key.action.type === "page") {
         setTab(key.action.pageId);
+        setSectionId("");
         setGridPage(0);
         return;
       }
@@ -304,6 +313,7 @@ export default function App() {
             className={tab === page.id ? "tab is-on" : "tab"}
             onClick={() => {
               setTab(page.id);
+              setSectionId("");
               setGridPage(0);
             }}
           >
@@ -332,17 +342,41 @@ export default function App() {
             onReset={() => void resetConfig()}
           />
         ) : (
-          <div className="grid" data-testid="key-grid">
-            {paged.slice.map((key) => (
-              <DeckKeyButton
-                key={key.id}
-                deckKey={key}
-                status={status}
-                pendingConfirm={confirmId === key.id}
-                onPress={press}
-              />
-            ))}
-          </div>
+          <>
+            {pageSections.length ? (
+              <nav className="sections" aria-label="Page sections" data-testid="page-sections">
+                {pageSections.map((sec) => {
+                  const on = sec.id === (activeSection?.id ?? pageSections[0]?.id);
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      data-testid={`section-${sec.id}`}
+                      aria-pressed={on}
+                      className={on ? "section-tab is-on" : "section-tab"}
+                      onClick={() => {
+                        setSectionId(sec.id);
+                        setGridPage(0);
+                      }}
+                    >
+                      {sec.short} · {sec.keys.length}
+                    </button>
+                  );
+                })}
+              </nav>
+            ) : null}
+            <div className="grid" data-testid="key-grid">
+              {paged.slice.map((key) => (
+                <DeckKeyButton
+                  key={key.id}
+                  deckKey={key}
+                  status={status}
+                  pendingConfirm={confirmId === key.id}
+                  onPress={press}
+                />
+              ))}
+            </div>
+          </>
         )}
       </main>
 
