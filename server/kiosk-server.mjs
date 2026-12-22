@@ -84,7 +84,8 @@ async function proxy(req, res, targetBase, prefix) {
   delete headers["if-none-match"];
   delete headers["if-modified-since"];
   try {
-    const incoming = await readBody(req);
+    // fetch() refuses a body on GET/HEAD, even an empty one.
+    const incoming = req.method === "GET" || req.method === "HEAD" ? undefined : await readBody(req);
     const out = await fetch(url, { method: req.method, headers, body: incoming, redirect: "manual" });
     res.writeHead(out.status, {
       "content-type": out.headers.get("content-type") || "application/octet-stream",
